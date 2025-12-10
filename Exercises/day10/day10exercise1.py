@@ -6,11 +6,23 @@ file = open("../../inputs/dummyInput-day10.txt", 'r')
 inputData = file.read()
 inputListRows = inputData.split("\n")
 
-# Get indicator lights
-lights = ["" for i in range(len(inputListRows))]
+
+# Get indicator lights as strings
+lightString = ["" for i in range(len(inputListRows))]
 for i in range(len(inputListRows)):
-    lights[i] = inputListRows[i].split("[")[1].split("]")[0]
+    lightString[i] = inputListRows[i].split("[")[1].split("]")[0]
+#print("Indicator lights as strings: ", lightString)
+
+# Get indicator lights as list of booleans
+lights = [[] for i in range(len(lightString))]
+for i in range(len(lightString)):
+    for j in range(len(lightString[i])):
+        if lightString[i][j] == "#":
+            lights[i].append(True)
+        elif lightString[i][j] == ".":
+            lights[i].append(False)
 print("Indicator lights: ", lights)
+
 
 # Get buttons as strings
 buttonString = ["" for j in range(len(inputListRows))]
