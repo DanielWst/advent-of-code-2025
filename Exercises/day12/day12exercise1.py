@@ -19,14 +19,14 @@ for idRegionSize, regionSize in enumerate(regionSizesStrings):
 print("Region sizes: ", regionSizes)
 
 shapesInRegionsRegexGroups = re.findall("(([0-9]+ )+[0-9]+)", inputData)
-shapesInRegionsStrings = []
+shapesInRegionsString = []
 for shapesInRegionsGroup in shapesInRegionsRegexGroups:
-    shapesInRegionsStrings.append(shapesInRegionsGroup[0])
-shapesInRegionsString = [[] for i in range(len(shapesInRegionsStrings))]
-for idShapesInRegion, shapesInRegion in enumerate(shapesInRegionsStrings):
-    shapesInRegionsString[idShapesInRegion] = shapesInRegion.split(" ")
-shapesInRegions = [[] for i in range(len(shapesInRegionsString))]
+    shapesInRegionsString.append(shapesInRegionsGroup[0])
+shapesInRegionsStrings = [[] for i in range(len(shapesInRegionsString))]
 for idShapesInRegion, shapesInRegion in enumerate(shapesInRegionsString):
+    shapesInRegionsStrings[idShapesInRegion] = shapesInRegion.split(" ")
+shapesInRegions = [[] for i in range(len(shapesInRegionsStrings))]
+for idShapesInRegion, shapesInRegion in enumerate(shapesInRegionsStrings):
     for idShapeNum, shapeNum in enumerate(shapesInRegion):
         shapesInRegions[idShapesInRegion].append(int(shapeNum))
 print("Shapes in regions: ", shapesInRegions)
