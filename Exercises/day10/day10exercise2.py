@@ -73,7 +73,7 @@ for i in range(len(buttonsInt)):
 # Calculate
 minNumberButtons = [1000 for i in range(len(buttons))]
 for i in range(len(buttons)):
-    for j in range(1, 1000):        # Try this many combinations
+    for j in range(np.max(joltages[i]), 1000):        # Try this many combinations. Start with maximum needed joltage value
         for k in itertools.combinations_with_replacement(buttons[i], j):     # Iterate over all combinations of buttons, multiple of the same buttons allowed
             currentJoltages = np.sum(k, 0)
             if all(currentJoltages == joltages[i]):
