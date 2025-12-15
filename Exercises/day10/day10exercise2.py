@@ -75,9 +75,7 @@ minNumberButtons = [1000 for i in range(len(buttons))]
 for i in range(len(buttons)):
     for j in range(1, 1000):        # Try this many combinations
         for k in itertools.combinations_with_replacement(buttons[i], j):     # Iterate over all combinations of buttons, multiple of the same buttons allowed
-            currentJoltages = np.zeros(len(joltages[i]))
-            for l in range(len(k)):         # Calculate the element-wise sum of all button vectors
-                currentJoltages = np.add(currentJoltages, k[l])
+            currentJoltages = np.sum(k, 0)
             if all(currentJoltages == joltages[i]):
                 minNumberButtons[i] = j
                 print("Minimum number of buttons for ", i, ": ", minNumberButtons[i])
