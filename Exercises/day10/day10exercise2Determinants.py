@@ -70,12 +70,12 @@ for i in range(len(buttonsInt)):
 
 
 # Get numpy matrices for button presses
-presses = [np.array([]) for i in range(len(buttons))]
-for i in range(len(buttons)):
-    presses[i] = np.zeros((len(joltages[i]), len(buttons[i])))
-    for j in range(len(buttons[i])):
+presses = [np.array([]) for i in range(len(buttonsInt))]
+for i in range(len(buttonsInt)):
+    presses[i] = np.zeros((len(joltages[i]), len(buttonsInt[i])))
+    for j in range(len(buttonsInt[i])):
         for k in range(len(joltages[i])):
-            if k in buttons[i][j]:
+            if k in buttonsInt[i][j]:
                 presses[i][k][j] = 1
 #for i in range(len(presses)):
 #    print("Button presses as matrices", i, ":\n", presses[i])
@@ -85,7 +85,7 @@ determinants = [0 for i in range(len(presses))]
 for i in range(len(presses)):
     if len(presses[i]) == len(presses[i][0]):
         determinants[i] = np.linalg.det(presses[i])
-        print("Determinant: ", determinants[i])
+        print("Determinant", i, ":", determinants[i])
 print("Determinants: ", determinants)
 
 # All calculated determinants are zero.

@@ -4,6 +4,7 @@ import numpy as np
 
 file = open("../../inputs/input-day10.txt", 'r')
 #file = open("../../inputs/dummyInput-day10.txt", 'r')
+#file = open("../../inputs/dummyInput-day10-2.txt", 'r')
 
 inputData = file.read()
 inputListRows = inputData.split("\n")
@@ -70,19 +71,47 @@ for i in range(len(buttonsInt)):
 #print("Buttons as vectors: ", buttons)
 
 
+# Get numpy matrices for button presses
+presses = [np.array([]) for i in range(len(buttonsInt))]
+for i in range(len(buttonsInt)):
+    presses[i] = np.zeros((len(joltages[i]), len(buttonsInt[i])))
+    for j in range(len(buttonsInt[i])):
+        for k in range(len(joltages[i])):
+            if k in buttonsInt[i][j]:
+                presses[i][k][j] = 1
+#for i in range(len(presses)):
+#    print("Button presses as matrices", i, ":\n", presses[i])
+
+# Calculate determinants of square matrices. The others are set to zero
+determinants = [0 for i in range(len(presses))]
+for i in range(len(presses)):
+    if len(presses[i]) == len(presses[i][0]):
+        determinants[i] = np.linalg.det(presses[i])
+        #print("Determinant", i, ":", determinants[i])
+#print("Determinants: ", determinants)
+
+
 # Calculate
 minNumberButtons = [1000 for i in range(len(buttons))]
 for i in range(len(buttons)):
-    for j in range(np.max(joltages[i]), 1000):        # Try this many combinations. Start with maximum needed joltage value
-        for k in itertools.combinations_with_replacement(buttons[i], j):     # Iterate over all combinations of buttons, multiple of the same buttons allowed
-            currentJoltages = np.sum(k, 0)
-            if all(currentJoltages == joltages[i]):
-                minNumberButtons[i] = j
-                print("Minimum number of buttons for ", i, ": ", minNumberButtons[i])
-                break
-        else:
-            continue
-        break
+    if determinants[i] != 0:
+        print("Matrix", i, "is invertible, solving by inverse matrix.")
+        inverseMatrix = np.linalg.inv(presses[i])
+        answer = np.matmul(inverseMatrix, joltages[i])
+        minNumberButtons[i] = round(sum(answer))
+        print("Minimum number of buttons for", i, ": ", minNumberButtons[i])
+    else:
+        print("Matrix", i, "is not invertible, solving by brute force.")
+        for j in range(np.max(joltages[i]), 1000):        # Try this many combinations. Start with maximum needed joltage value
+            for k in itertools.combinations_with_replacement(buttons[i], j):     # Iterate over all combinations of buttons, multiple of the same buttons allowed
+                currentJoltages = np.sum(k, 0)
+                if all(currentJoltages == joltages[i]):
+                    minNumberButtons[i] = j
+                    print("Minimum number of buttons for", i, ": ", minNumberButtons[i])
+                    break
+            else:
+                continue
+            break
 
 print("All minimum number of buttons: ", minNumberButtons)
 print("Answer: ", sum(minNumberButtons))
