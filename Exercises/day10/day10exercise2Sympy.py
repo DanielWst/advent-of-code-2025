@@ -106,11 +106,25 @@ for i in range(len(equations)):
     print("Equation", i, ":", equations[i])
 
 # Solve the sympy equations for each set
-answers = [[] for i in range(len(equations))]
+reducedEquations = [[] for i in range(len(equations))]
 for i in range(len(equations)):
-    answers[i] = linsolve(equations[i], symbols(variables[i]))
-for i in range(len(answers)):
-    print("Answer", i, ":", answers[i])
+    reducedEquations[i] = linsolve(equations[i], symbols(variables[i]))
+for i in range(len(reducedEquations)):
+    print("Reduced equation", i, ":", reducedEquations[i])
+
+# For set of equations without unknowns, calculate answer
+answers = [1000 for i in range(len(buttonsInt))]
+for i in range(len(reducedEquations)):
+    hasUnknowns = False
+    for j in range(len(reducedEquations[i].args[0])):
+        for k in range(len(variables[i])):
+            if variables[i][k] in str(reducedEquations[i].args[0][j]):
+                hasUnknowns = True
+    if not hasUnknowns:
+        answers[i] = 0
+        for j in range(len(reducedEquations[i].args[0])):
+            answers[i] += int(reducedEquations[i].args[0][j])
+print("Answers:", answers)
 
 
 #print("All minimum number of buttons: ", minNumberButtons)
