@@ -133,6 +133,7 @@ for i in range(len(reducedEquations)):
         answers[i] = 0
         for j in range(len(reducedEquations[i])):
             answers[i] += int(reducedEquations[i][j])
+        print("Answer", i, ":", answers[i])
 
 
     elif nrUnknowns[i] == 1:
