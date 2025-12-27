@@ -108,24 +108,75 @@ for i in range(len(equations)):
 # Solve the sympy equations for each set
 reducedEquations = [[] for i in range(len(equations))]
 for i in range(len(equations)):
-    reducedEquations[i] = linsolve(equations[i], symbols(variables[i]))
+    reducedEquations[i] = linsolve(equations[i], symbols(variables[i])).args[0]
 for i in range(len(reducedEquations)):
     print("Reduced equation", i, ":", reducedEquations[i])
 
-# For set of equations without unknowns, calculate answer
+
+# Calculate unknowns in each set of equations
+nrUnknowns = [0 for i in range(len(reducedEquations))]
+for i in range(len(reducedEquations)):
+    testVariables = list(variables[i])
+    for j in range(len(reducedEquations[i])):
+        for k in range(len(testVariables)):
+            if str(reducedEquations[i][j]).find(testVariables[k]) != -1:        # Check if variable in equation
+                nrUnknowns[i] +=1
+                testVariables[k] = 'x'      # Replace with variable that's never in equations, to avoid double counting
+print("Unknowns in sets:", nrUnknowns)
+
+
+
+# Calculate answers (TODO add calculations for 2 and 3 unknowns)
 answers = [1000 for i in range(len(buttonsInt))]
 for i in range(len(reducedEquations)):
-    hasUnknowns = False
-    for j in range(len(reducedEquations[i].args[0])):
-        for k in range(len(variables[i])):
-            if variables[i][k] in str(reducedEquations[i].args[0][j]):
-                hasUnknowns = True
-    if not hasUnknowns:
+    if nrUnknowns[i] == 0:
         answers[i] = 0
-        for j in range(len(reducedEquations[i].args[0])):
-            answers[i] += int(reducedEquations[i].args[0][j])
+        for j in range(len(reducedEquations[i])):
+            answers[i] += int(reducedEquations[i][j])
+
+
+    elif nrUnknowns[i] == 1:
+        # Check which variable is in the equations
+        variableInEquations = [False for j in range(len(variables[i]))]
+        for n in range(len(variables[i])):
+            for p in range(len(reducedEquations[i])):
+                if str(reducedEquations[i][p]).find(variables[i][n]) != -1:        # Check if variable in equation
+                    variableInEquations[n] = True
+
+        #Get the variable as a symbol
+        symbol = ''
+        for n in range(len(variableInEquations)):
+            if variableInEquations[n]:
+                symbol = variables[i][n]
+
+        # Calculate the possible answers for variable in range(1000)
+        possibleAnswers = [[1000 for i in range(len(reducedEquations[i]))] for j in range(1000)]
+        for n in range(len(possibleAnswers)):
+            for p in range(len(possibleAnswers[n])):
+                possibleAnswers[n][p] = reducedEquations[i][p].subs(symbol, n)
+
+        # If button presses are negative, change all presses to 1000 to not count it as lowest
+        for n in range(len(possibleAnswers)):
+            for p in range(len(possibleAnswers[n])):
+                if possibleAnswers[n][p] < 0:
+                    possibleAnswers[n] = [1000 for q in range(len(possibleAnswers[n]))]
+
+        # Calculate sums of possible answers
+        sumsOfPosAnswers = [sum(possibleAnswers[n]) for n in range(len(possibleAnswers))]
+
+        # Calculate the lowest sum, and save it in the answers
+        answers[i] = min(sumsOfPosAnswers)
+
+
+
 print("Answers:", answers)
 
+
+count = 0
+for i in range(len(answers)):
+    if answers[i] != 1000:
+        count += 1
+print("Total solved cases:", count)
 
 #print("All minimum number of buttons: ", minNumberButtons)
 #print("Answer: ", sum(minNumberButtons))
