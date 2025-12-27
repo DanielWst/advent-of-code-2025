@@ -126,7 +126,7 @@ print("Unknowns in sets:", nrUnknowns)
 
 
 
-# Calculate answers (TODO add calculations for 2 and 3 unknowns)
+# Calculate answers
 answers = [1000 for i in range(len(buttonsInt))]
 for i in range(len(reducedEquations)):
     if nrUnknowns[i] == 0:
@@ -149,16 +149,18 @@ for i in range(len(reducedEquations)):
             if variableInEquations[n]:
                 symbol = variables[i][n]
 
-        # Calculate the possible answers for variable in range(1000)
-        possibleAnswers = [[1000 for i in range(len(reducedEquations[i]))] for j in range(1000)]
+        # Calculate the possible answers for variable from x to y
+        x = -1000
+        y = 1000
+        possibleAnswers = [[1000 for i in range(len(reducedEquations[i]))] for j in range(x, y)]
         for n in range(len(possibleAnswers)):
             for p in range(len(possibleAnswers[n])):
                 possibleAnswers[n][p] = reducedEquations[i][p].subs(symbol, n)
 
-        # If button presses are negative, change all presses to 1000 to not count it as lowest
+        # If button presses are negative or non-integer, change all presses to 1000 to not count it as lowest
         for n in range(len(possibleAnswers)):
             for p in range(len(possibleAnswers[n])):
-                if possibleAnswers[n][p] < 0:
+                if possibleAnswers[n][p] < 0 or possibleAnswers[n][p] % 1 != 0:
                     possibleAnswers[n] = [1000 for q in range(len(possibleAnswers[n]))]
 
         # Calculate sums of possible answers
@@ -166,7 +168,85 @@ for i in range(len(reducedEquations)):
 
         # Calculate the lowest sum, and save it in the answers
         answers[i] = min(sumsOfPosAnswers)
+        print("Answer", i, ":", answers[i])
 
+
+    elif nrUnknowns[i] == 2:
+        # Check which variables are in the equations
+        variableInEquations = [False for j in range(len(variables[i]))]
+        for n in range(len(variables[i])):
+            for p in range(len(reducedEquations[i])):
+                if str(reducedEquations[i][p]).find(variables[i][n]) != -1:        # Check if variable in equation
+                    variableInEquations[n] = True
+
+        #Get the variables as a list of symbols
+        symbols = []
+        for n in range(len(variableInEquations)):
+            if variableInEquations[n]:
+                symbols.append(variables[i][n])
+
+        # Calculate the possible answers for variable from x to y
+        x = -200
+        y = 200
+        possibleAnswers = [[[1000 for i in range(len(reducedEquations[i]))] for j in range(x, y)] for k in range(x, y)]
+        for n in range(len(possibleAnswers)):
+            for p in range(len(possibleAnswers[n])):
+                for q in range(len(possibleAnswers[n][p])):
+                    possibleAnswers[n][p][q] = reducedEquations[i][q].subs(symbols[0], n).subs(symbols[1], p)
+
+        # If button presses are negative or non-integer, change all presses to 1000 to not count it as lowest
+        for n in range(len(possibleAnswers)):
+            for p in range(len(possibleAnswers[n])):
+                for q in range(len(possibleAnswers[n][p])):
+                    if possibleAnswers[n][p][q] < 0 or possibleAnswers[n][p][q] % 1 != 0:
+                        possibleAnswers[n][p] = [1000 for r in range(len(possibleAnswers[n][p]))]
+
+        # Calculate sums of possible answers
+        sumsOfPosAnswers = [[sum(possibleAnswers[n][p]) for p in range(len(possibleAnswers[n]))] for n in range(len(possibleAnswers))]
+
+        # Calculate the lowest sum, and save it in the answers
+        answers[i] = min(min(sumsOfPosAnswers))
+        print("Answer", i, ":", answers[i])
+
+
+    elif nrUnknowns[i] == 3:
+        # Check which variables are in the equations
+        variableInEquations = [False for j in range(len(variables[i]))]
+        for n in range(len(variables[i])):
+            for p in range(len(reducedEquations[i])):
+                if str(reducedEquations[i][p]).find(variables[i][n]) != -1:        # Check if variable in equation
+                    variableInEquations[n] = True
+
+        #Get the variables as a list of symbols
+        symbols = []
+        for n in range(len(variableInEquations)):
+            if variableInEquations[n]:
+                symbols.append(variables[i][n])
+
+        # Calculate the possible answers for variable from x to y
+        x = -30
+        y = 30
+        possibleAnswers = [[[[1000 for i in range(len(reducedEquations[i]))] for j in range(x, y)] for k in range(x, y)] for l in range(x, y)]
+        for n in range(len(possibleAnswers)):
+            for p in range(len(possibleAnswers[n])):
+                for q in range(len(possibleAnswers[n][p])):
+                    for r in range(len(possibleAnswers[n][p][q])):
+                        possibleAnswers[n][p][q][r] = reducedEquations[i][r].subs(symbols[0], n).subs(symbols[1], p).subs(symbols[2], q)
+
+        # If button presses are negative or non-integer, change all presses to 1000 to not count it as lowest
+        for n in range(len(possibleAnswers)):
+            for p in range(len(possibleAnswers[n])):
+                for q in range(len(possibleAnswers[n][p])):
+                    for r in range(len(possibleAnswers[n][p][q])):
+                        if possibleAnswers[n][p][q][r] < 0 or possibleAnswers[n][p][q][r] % 1 != 0:
+                            possibleAnswers[n][p][q] = [1000 for s in range(len(possibleAnswers[n][p][q]))]
+
+        # Calculate sums of possible answers
+        sumsOfPosAnswers = [[[sum(possibleAnswers[n][p][q]) for q in range(len(possibleAnswers[n][p]))] for p in range(len(possibleAnswers[n]))] for n in range(len(possibleAnswers))]
+
+        # Calculate the lowest sum, and save it in the answers
+        answers[i] = min(min(min(sumsOfPosAnswers)))
+        print("Answer", i, ":", answers[i])
 
 
 print("Answers:", answers)
@@ -178,5 +258,5 @@ for i in range(len(answers)):
         count += 1
 print("Total solved cases:", count)
 
-#print("All minimum number of buttons: ", minNumberButtons)
-#print("Answer: ", sum(minNumberButtons))
+print("All minimum number of buttons: ", answers)
+print("Answer: ", sum(answers))
