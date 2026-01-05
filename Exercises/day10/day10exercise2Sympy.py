@@ -150,19 +150,19 @@ for i in range(len(reducedEquations)):
             if variableInEquations[n]:
                 symbol = variables[i][n]
 
-        # Calculate the possible answers for variable from x to y
-        x = -1000
-        y = 1000
-        possibleAnswers = [[1000 for i in range(len(reducedEquations[i]))] for j in range(x, y)]
+        # Calculate the possible answers for variable from 0 to x - 1
+        x = 300
+        possibleAnswers = [[1000 for i in range(len(reducedEquations[i]))] for j in range(x)]
         for n in range(len(possibleAnswers)):
             for p in range(len(possibleAnswers[n])):
                 possibleAnswers[n][p] = reducedEquations[i][p].subs(symbol, n)
 
         # If button presses are negative or non-integer, change all presses to 1000 to not count it as lowest
-        for n in range(len(possibleAnswers)):
-            for p in range(len(possibleAnswers[n])):
+        for n in range(len(possibleAnswers)):       # Loop over symbol
+            for p in range(len(possibleAnswers[n])):        # Loop over each button
                 if possibleAnswers[n][p] < 0 or possibleAnswers[n][p] % 1 != 0:
                     possibleAnswers[n] = [1000 for q in range(len(possibleAnswers[n]))]
+                    break
 
         # Calculate sums of possible answers
         sumsOfPosAnswers = [sum(possibleAnswers[n]) for n in range(len(possibleAnswers))]
@@ -186,27 +186,32 @@ for i in range(len(reducedEquations)):
             if variableInEquations[n]:
                 symbols.append(variables[i][n])
 
-        # Calculate the possible answers for variable from x to y
-        x = -200
-        y = 200
-        possibleAnswers = [[[1000 for i in range(len(reducedEquations[i]))] for j in range(x, y)] for k in range(x, y)]
+        # Calculate the possible answers for variable from 0 to x - 1
+        x = 300
+        possibleAnswers = [[[1000 for i in range(len(reducedEquations[i]))] for j in range(x)] for k in range(x)]
         for n in range(len(possibleAnswers)):
             for p in range(len(possibleAnswers[n])):
                 for q in range(len(possibleAnswers[n][p])):
                     possibleAnswers[n][p][q] = reducedEquations[i][q].subs(symbols[0], n).subs(symbols[1], p)
 
         # If button presses are negative or non-integer, change all presses to 1000 to not count it as lowest
-        for n in range(len(possibleAnswers)):
-            for p in range(len(possibleAnswers[n])):
-                for q in range(len(possibleAnswers[n][p])):
+        for n in range(len(possibleAnswers)):       # Loop over first symbol
+            for p in range(len(possibleAnswers[n])):        # Loop over second symbol
+                for q in range(len(possibleAnswers[n][p])):     # Loop over each button
                     if possibleAnswers[n][p][q] < 0 or possibleAnswers[n][p][q] % 1 != 0:
                         possibleAnswers[n][p] = [1000 for r in range(len(possibleAnswers[n][p]))]
+                        break
 
         # Calculate sums of possible answers
         sumsOfPosAnswers = [[sum(possibleAnswers[n][p]) for p in range(len(possibleAnswers[n]))] for n in range(len(possibleAnswers))]
 
         # Calculate the lowest sum, and save it in the answers
-        answers[i] = min(min(sumsOfPosAnswers))
+
+        subMinimums = [0 for n in range(len(sumsOfPosAnswers))]
+        for n in range(len(subMinimums)):
+            subMinimums[n] = min(sumsOfPosAnswers[n])
+
+        answers[i] = min(subMinimums)
         print("Answer", i, ":", answers[i])
 
 
@@ -224,10 +229,9 @@ for i in range(len(reducedEquations)):
             if variableInEquations[n]:
                 symbols.append(variables[i][n])
 
-        # Calculate the possible answers for variable from x to y
-        x = -30
-        y = 30
-        possibleAnswers = [[[[1000 for i in range(len(reducedEquations[i]))] for j in range(x, y)] for k in range(x, y)] for l in range(x, y)]
+        # Calculate the possible answers for variable from 0 to x - 1
+        x = 130
+        possibleAnswers = [[[[1000 for i in range(len(reducedEquations[i]))] for j in range(x)] for k in range(x)] for l in range(x)]
         for n in range(len(possibleAnswers)):
             for p in range(len(possibleAnswers[n])):
                 for q in range(len(possibleAnswers[n][p])):
@@ -235,19 +239,31 @@ for i in range(len(reducedEquations)):
                         possibleAnswers[n][p][q][r] = reducedEquations[i][r].subs(symbols[0], n).subs(symbols[1], p).subs(symbols[2], q)
 
         # If button presses are negative or non-integer, change all presses to 1000 to not count it as lowest
-        for n in range(len(possibleAnswers)):
-            for p in range(len(possibleAnswers[n])):
-                for q in range(len(possibleAnswers[n][p])):
-                    for r in range(len(possibleAnswers[n][p][q])):
+        for n in range(len(possibleAnswers)):       # Loop over first symbol
+            for p in range(len(possibleAnswers[n])):        # Loop over second symbol
+                for q in range(len(possibleAnswers[n][p])):     # Loop over third symbol
+                    for r in range(len(possibleAnswers[n][p][q])):      # Loop over each button
                         if possibleAnswers[n][p][q][r] < 0 or possibleAnswers[n][p][q][r] % 1 != 0:
                             possibleAnswers[n][p][q] = [1000 for s in range(len(possibleAnswers[n][p][q]))]
+                            break
 
         # Calculate sums of possible answers
         sumsOfPosAnswers = [[[sum(possibleAnswers[n][p][q]) for q in range(len(possibleAnswers[n][p]))] for p in range(len(possibleAnswers[n]))] for n in range(len(possibleAnswers))]
 
         # Calculate the lowest sum, and save it in the answers
-        answers[i] = min(min(min(sumsOfPosAnswers)))
+
+        subSubMinimums = [[0 for q in range(len(sumsOfPosAnswers[n]))] for n in range(len(sumsOfPosAnswers))]
+        for n in range(len(subSubMinimums)):
+            for q in range(len(subSubMinimums[n])):
+                subSubMinimums[n][q] = min(sumsOfPosAnswers[n][q])
+
+        subMinimums = [0 for n in range(len(sumsOfPosAnswers))]
+        for n in range(len(subMinimums)):
+            subMinimums[n] = min(subSubMinimums[n])
+
+        answers[i] = min(subMinimums)
         print("Answer", i, ":", answers[i])
+
 
 
 print("Answers:", answers)
