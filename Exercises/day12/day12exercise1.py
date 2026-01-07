@@ -67,3 +67,38 @@ nrColumns = [int(regionSizes[i][heightIndices[i]] / 4) for i in range(len(region
 columnLengths = [regionSizes[i][widthIndices[i]] for i in range(len(regionSizes))]
 print("Number of columns:", nrColumns)
 print("Column lengths:", columnLengths)
+
+
+# Fit all the shapes in the regions
+shapesFitInRegions = [True for i in range(len(regionSizes))]
+for i in range(len(shapesInRegions)):
+
+    # Fit shapes 0 and 1
+    nrFitIntoColumn = 0
+    for nrFitIntoColumn in range(0, 22, 2):
+        if columnLengths[i] >= nrFitIntoColumn * 3 / 2:       # 2 shapes fit into 3 blocks of width
+            continue
+        nrFitIntoColumn -= 1
+        break
+    nrShapesLeft = shapesInRegions[i][0] + shapesInRegions[i][1]
+    nrColumnsLeft = nrColumns[i]
+    columnSpaceLeft = columnLengths[i]
+    for k in range(nrColumns[i]):
+        if nrFitIntoColumn <= nrShapesLeft:
+            nrShapesLeft -= nrFitIntoColumn
+            if nrColumnsLeft >= 0:
+                nrColumnsLeft -= 1
+            else:
+                shapesFitInRegions[i] = False
+                break
+        else:
+            columnSpaceLeft -= nrShapesLeft * 3 / 2
+            break
+    if not shapesFitInRegions[i]:
+        break
+
+    # Fit shapes 3 and 4 TODO
+
+
+print("Shapes fit in regions:", shapesFitInRegions)
+print("Number of shapes that fit in regions:", sum(shapesFitInRegions))
