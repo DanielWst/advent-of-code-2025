@@ -1,8 +1,8 @@
 import re
 
-#file = open("../../inputs/input-day12.txt", 'r')
+file = open("../../inputs/input-day12.txt", 'r')
 #file = open("../../inputs/dummyInput-day12.txt", 'r')
-file = open("../../inputs/dummyInput-day12-2.txt", 'r')
+#file = open("../../inputs/dummyInput-day12-2.txt", 'r')
 
 inputData = file.read()
 
@@ -69,18 +69,26 @@ print("Number of columns:", nrColumns)
 print("Column lengths:", columnLengths)
 
 
+
 # Fit all the shapes in the regions
 shapesFitInRegions = [True for i in range(len(regionSizes))]
 for i in range(len(shapesInRegions)):
 
+
     # Fit shapes 0 and 1
+    shape1Left = False      # If there are an odd number of shapes 0 + 1's, we have one left.
+    if (shapesInRegions[i][0] + shapesInRegions[i][1]) % 2 == 0:
+        nrShapesLeft = shapesInRegions[i][0] + shapesInRegions[i][1]
+    else:
+        nrShapesLeft = shapesInRegions[i][0] + shapesInRegions[i][1] - 1
+        shape1Left = True
+
     nrFitIntoColumn = 0
-    for nrFitIntoColumn in range(0, 22, 2):
+    for nrFitIntoColumn in range(0, 58, 2):
         if columnLengths[i] >= nrFitIntoColumn * 3 / 2:       # 2 shapes fit into 3 blocks of width
             continue
-        nrFitIntoColumn -= 1
+        nrFitIntoColumn -= 2
         break
-    nrShapesLeft = shapesInRegions[i][0] + shapesInRegions[i][1]
     nrColumnsLeft = nrColumns[i]
     columnSpaceLeft = columnLengths[i]
     for k in range(nrColumns[i]):
@@ -95,10 +103,146 @@ for i in range(len(shapesInRegions)):
             columnSpaceLeft -= nrShapesLeft * 3 / 2
             break
     if not shapesFitInRegions[i]:
+        continue
+
+
+    # Fit shapes 3
+    nrShapesLeft = shapesInRegions[i][3]
+
+    nrFitIntoRemainingSpace = 0
+    for nrFitIntoRemainingSpace in range(0, 22, 1):
+        if columnSpaceLeft >= nrFitIntoRemainingSpace * 2:       # 1 shape fits into 2 blocks of width
+            continue
+        nrFitIntoRemainingSpace -= 1
+        break
+    nrShapesLeft -= nrFitIntoRemainingSpace
+    nrColumnsLeft -= 1
+
+    nrFitIntoColumn = 0
+    for nrFitIntoColumn in range(0, 22, 1):
+        if columnLengths[i] >= nrFitIntoColumn * 2:       # 1 shape fits into 2 blocks of width
+            continue
+        nrFitIntoColumn -= 1
         break
 
-    # Fit shapes 3 and 4 TODO
+    for k in range(nrColumns[i]):
+        if nrFitIntoColumn <= nrShapesLeft:
+            nrShapesLeft -= nrFitIntoColumn
+            if nrColumnsLeft >= 0:
+                nrColumnsLeft -= 1
+            else:
+                shapesFitInRegions[i] = False
+                break
+        else:
+            columnSpaceLeft -= nrShapesLeft * 2
+            break
+    if not shapesFitInRegions[i]:
+        continue
 
+
+    # Fit shapes 4
+    shape4Left = False      # If there are an odd number of shapes 0 + 1's, we have one left.
+    if (shapesInRegions[i][0] + shapesInRegions[i][1]) % 2 == 0:
+        nrShapesLeft = shapesInRegions[i][0] + shapesInRegions[i][1]
+    else:
+        nrShapesLeft = shapesInRegions[i][0] + shapesInRegions[i][1] - 1
+        shape1Left = True
+
+    nrFitIntoRemainingSpace = 0
+    for nrFitIntoRemainingSpace in range(0, 22, 2):
+        if columnSpaceLeft >= nrFitIntoRemainingSpace * 2:       # 2 shape fits into 4 blocks of width
+            continue
+        nrFitIntoRemainingSpace -= 2
+        break
+    nrShapesLeft -= nrFitIntoRemainingSpace
+    nrColumnsLeft -= 1
+
+    nrFitIntoColumn = 0
+    for nrFitIntoColumn in range(0, 22, 2):
+        if columnLengths[i] >= nrFitIntoColumn * 2:       # 2 shapes fit into 4 blocks of width
+            continue
+        nrFitIntoColumn -= 2
+        break
+
+    for k in range(nrColumns[i]):
+        if nrFitIntoColumn <= nrShapesLeft:
+            nrShapesLeft -= nrFitIntoColumn
+            if nrColumnsLeft >= 0:
+                nrColumnsLeft -= 1
+            else:
+                shapesFitInRegions[i] = False
+                break
+        else:
+            columnSpaceLeft -= nrShapesLeft * 2
+            break
+    if not shapesFitInRegions[i]:
+        continue
+
+
+    # Fit shapes 2
+    nrShapesLeft = shapesInRegions[i][2]
+
+    nrFitIntoRemainingSpace = 0
+    for nrFitIntoRemainingSpace in range(0, 22, 2):
+        if columnSpaceLeft >= nrFitIntoRemainingSpace * 2:       # 2 shape fits into 4 blocks of width
+            continue
+        nrFitIntoRemainingSpace -= 2
+        break
+    nrShapesLeft -= nrFitIntoRemainingSpace
+    nrColumnsLeft -= 1
+
+    nrFitIntoColumn = 0
+    for nrFitIntoColumn in range(0, 22, 2):
+        if columnLengths[i] >= 3 + 2 * (nrFitIntoColumn -1):       # First shape takes 3 blocks, each subsequent one takes 2
+            continue
+        nrFitIntoColumn -= 2
+        break
+    for k in range(nrColumns[i]):
+        if nrFitIntoColumn <= nrShapesLeft:
+            nrShapesLeft -= nrFitIntoColumn
+            if nrColumnsLeft >= 0:
+                nrColumnsLeft -= 1
+            else:
+                shapesFitInRegions[i] = False
+                break
+        else:
+            columnSpaceLeft -= 3 + 2 * (nrShapesLeft -1)
+            break
+    if not shapesFitInRegions[i]:
+        continue
+
+
+    # Fit shapes 5
+    nrShapesLeft = shapesInRegions[i][5]
+
+    nrFitIntoRemainingSpace = 0
+    for nrFitIntoRemainingSpace in range(0, 22, 2):
+        if columnSpaceLeft >= 3 + 2 * (nrFitIntoRemainingSpace - 1):       # 2 shape fits into 4 blocks of width
+            continue
+        nrFitIntoRemainingSpace -= 2
+        break
+    nrShapesLeft -= nrFitIntoRemainingSpace
+    nrColumnsLeft -= 1
+
+    nrFitIntoColumn = 0
+    for nrFitIntoColumn in range(0, 22, 2):
+        if columnLengths[i] >= 3 + 2 * (nrFitIntoColumn - 1):       # First shape takes 3 blocks, each subsequent one takes 2
+            continue
+        nrFitIntoColumn -= 2
+        break
+    for k in range(nrColumns[i]):
+        if nrFitIntoColumn <= nrShapesLeft:
+            nrShapesLeft -= nrFitIntoColumn
+            if nrColumnsLeft >= 0:
+                nrColumnsLeft -= 1
+            else:
+                shapesFitInRegions[i] = False
+                break
+        else:
+            columnSpaceLeft -= 3 + 2 * (nrShapesLeft -1)
+            break
+    if not shapesFitInRegions[i]:
+        continue
 
 print("Shapes fit in regions:", shapesFitInRegions)
 print("Number of shapes that fit in regions:", sum(shapesFitInRegions))
