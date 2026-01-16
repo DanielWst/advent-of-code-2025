@@ -55,4 +55,14 @@ for i in range(len(regionSizes)):
 print("Areas:", areas)
 print("TotalNrBlocks:", totalNrBlocks)
 print("Blocks fit in area:", blocksFitInArea)
+
+
+# Calculate the difference between the area and the number of blocks
+difAreaBlocks = [0 for i in range(len(areas))]
+for i in range(len(areas)):
+    difAreaBlocks[i] = areas[i] - totalNrBlocks[i]
+print("Difference between area and number of blocks:", difAreaBlocks)
+
+
+# This gives an upper bound to the answer
 print("Number of regions where blocks fit in area:", sum(blocksFitInArea))
